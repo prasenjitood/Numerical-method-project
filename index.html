@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Numerical Integration Lab</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Decorative background lights -->
+    <div class="glow g1"></div>
+    <div class="glow g2"></div>
+
+    <!-- Application header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">∫</div>
+        <div>
+          <small>NUMERICAL METHODS</small>
+          <strong>Integration Lab</strong>
+        </div>
+      </div>
+      <div class="top-pill">✦ Interactive visual calculator</div>
+    </header>
+
+    <!-- Introductory hero section -->
+    <section class="hero">
+      <div>
+        <span class="eyebrow">CALCULATE · VISUALIZE · COMPARE</span>
+        <h1>
+          Numerical Integration<br>
+        </h1>
+        <p>
+          Enter your own function and limits, then watch Trapezoidal and
+          Simpson’s Rules construct the approximation step by step.
+        </p>
+      </div>
+      <div class="hero-math">
+        <span class="integral">∫</span>
+        <span class="formula">f(x) dx</span>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <!-- User input and experiment controls -->
+      <aside class="controls glass">
+        <div class="section-title">
+          <div>
+            <span class="step">01</span>
+            <h2>Experiment setup</h2>
+          </div>
+          <span class="symbol">⚙</span>
+        </div>
+
+        <label for="functionInput">Function f(x)</label>
+        <div class="input-box">
+          <span>Σ</span>
+          <input
+            id="functionInput"
+            value="2x2 + 3x + 1"
+            placeholder="Example: 2x2 + 3x + 1"
+          >
+        </div>
+
+        <div class="interpreted">
+          ✓ <span>Interpreted as:</span>
+          <b id="interpretedText">2 · x² + 3 · x + 1</b>
+        </div>
+
+        <div class="presets">
+          <button class="chip" data-preset="area">Area</button>
+          <button class="chip" data-preset="work">Work</button>
+          <button class="chip" data-preset="probability">Probability</button>
+          <button class="chip" data-preset="signal">Signal</button>
+        </div>
+
+        <div class="two">
+          <div>
+            <label for="lowerInput">Lower limit</label>
+            <input class="normal-input" id="lowerInput" value="0">
+          </div>
+          <div>
+            <label for="upperInput">Upper limit</label>
+            <input class="normal-input" id="upperInput" value="5">
+          </div>
+        </div>
+
+        <label for="nInput">Subintervals (n)</label>
+        <input
+          class="normal-input"
+          id="nInput"
+          type="number"
+          min="2"
+          max="60"
+          step="1"
+          value="12"
+          inputmode="numeric"
+        >
+
+        <label>Integration method</label>
+        <div class="methods">
+          <button class="method active" data-method="trapezoidal">
+            <i>△</i>
+            <strong>Trapezoidal</strong>
+            <small>Linear panels</small>
+          </button>
+          <button class="method" data-method="simpson13">
+            <i>∿</i>
+            <strong>Simpson 1/3</strong>
+            <small>Quadratic fit</small>
+          </button>
+          <button class="method" data-method="simpson38">
+            <i>∿</i>
+            <strong>Simpson 3/8</strong>
+            <small>Cubic grouping</small>
+          </button>
+        </div>
+
+        <label>Animation speed</label>
+        <div class="speeds">
+          <button data-speed="0.25">0.25×</button>
+          <button data-speed="0.5">0.5×</button>
+          <button class="active" data-speed="1">1×</button>
+          <button data-speed="2">2×</button>
+          <button data-speed="4">4×</button>
+        </div>
+
+        <button class="run" id="runButton">▶ Run visualization</button>
+        <div class="message notice" id="noticeBox"></div>
+        <div class="message error" id="errorBox"></div>
+      </aside>
+
+      <!-- Animated numerical integration graph and live metrics -->
+      <section>
+        <div class="visual glass">
+          <div class="chart-head">
+            <div>
+              <div class="live">
+                <span class="dot"></span>
+                LIVE APPROXIMATION
+              </div>
+              <h3 id="methodTitle">Trapezoidal Rule</h3>
+            </div>
+
+            <div class="chart-meta">
+              <span>
+                Step <b id="stepText">0</b> / <b id="totalSteps">—</b>
+              </span>
+              <span>n = <b id="usedN">12</b></span>
+              <span>h = <b id="headerStepSize">—</b></span>
+            </div>
+          </div>
+
+          <div class="chart-shell">
+            <svg
+              id="mainChart"
+              viewBox="0 0 980 470"
+              aria-label="Animated numerical integration graph"
+            ></svg>
+
+            <div class="empty" id="chartEmpty">
+              <div class="orb">∫</div>
+              <h4>Your visualization will appear here</h4>
+              <p>Set the function, limits and method, then run the experiment.</p>
+            </div>
+
+            <div class="legend">
+              <span><i class="lc"></i>Function</span>
+              <span><i class="la"></i>Approximation area</span>
+              <span><i class="lp"></i>Sample points</span>
+            </div>
+          </div>
+
+          <div class="playback">
+            <div class="play-buttons">
+              <button id="restartBtn" title="Restart">↻</button>
+              <button class="main" id="playBtn" title="Play or pause">▶</button>
+              <button id="finishBtn" title="Finish">⏭</button>
+            </div>
+            <div class="progress">
+              <span id="progressBar"></span>
+            </div>
+            <span class="current">
+              Current: <b id="currentValue">—</b>
+            </span>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric glass">
+            <div class="icon">∫</div>
+            <span>Approximation</span>
+            <b id="approxMetric">—</b>
+          </div>
+          <div class="metric glass">
+            <div class="icon">≈</div>
+            <span>Reference value</span>
+            <b id="referenceMetric">—</b>
+          </div>
+          <div class="metric glass">
+            <div class="icon">Δ</div>
+            <span>Absolute error</span>
+            <b id="absoluteMetric">—</b>
+          </div>
+          <div class="metric glass">
+            <div class="icon">%</div>
+            <span>Percentage error</span>
+            <b id="percentageMetric">—</b>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Accuracy and convergence analysis -->
+    <section class="analysis">
+      <div class="card glass">
+        <div class="section-title">
+          <div>
+            <span class="step">02</span>
+            <h2>Accuracy profile</h2>
+          </div>
+          <span class="symbol">◎</span>
+        </div>
+
+        <div class="accuracy">
+          <div class="ring" id="accuracyRing">
+            <div>
+              <b id="accuracyValue">—</b>
+              <span>accuracy</span>
+            </div>
+          </div>
+
+          <div class="accuracy-copy">
+            <span class="badge" id="qualityBadge">No result yet</span>
+            <h4 id="accuracyTitle">Run an experiment</h4>
+            <p>
+              During animation, the values compare the completed part of the
+              interval. At the final step, they represent the full interval.
+              The reference uses a high-resolution Simpson calculation.
+            </p>
+            <div class="detail">
+              <span>Step size (h)</span>
+              <b id="stepSize">—</b>
+            </div>
+            <div class="detail">
+              <span>Execution time</span>
+              <b id="executionTime">—</b>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div class="section-title">
+          <div>
+            <span class="step">03</span>
+            <h2>Convergence study</h2>
+          </div>
+          <span class="symbol">⌁</span>
+        </div>
+
+        <div class="mini-chart">
+          <svg id="convergenceChart" viewBox="0 0 700 300"></svg>
+          <div class="mini-empty" id="miniEmpty">
+            <span class="mini-empty-symbol">⌁</span>
+            <span>Convergence graph appears after calculation</span>
+          </div>
+        </div>
+
+        <div class="mini-legend">
+          <span class="m1">Trapezoidal</span>
+          <span class="m2">Simpson 1/3</span>
+          <span class="m3">Simpson 3/8</span>
+          <span class="mr">Reference</span>
+        </div>
+
+        <!-- Numerical values used in the convergence study -->
+        <div class="convergence-table-wrap">
+          <table class="convergence-table">
+            <thead>
+              <tr>
+                <th>n</th>
+                <th>Step size (h)</th>
+                <th>Trapezoidal</th>
+                <th>Simpson 1/3</th>
+                <th>Simpson 3/8</th>
+                <th>Reference</th>
+              </tr>
+            </thead>
+            <tbody id="convergenceTableBody">
+              <tr>
+                <td colspan="6" class="convergence-empty-row">
+                  Run the visualization to view convergence values.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final side-by-side method comparison -->
+    <section class="comparison glass">
+      <div class="section-title">
+        <div>
+          <span class="step">04</span>
+          <h2>Method comparison</h2>
+        </div>
+        <span class="symbol">⚡</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Used n</th>
+              <th>Approximation</th>
+              <th>Absolute error</th>
+              <th>Percentage error</th>
+              <th>Time</th>
+              <th>Finding</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody">
+            <tr>
+              <td colspan="7" class="empty-row">
+                Run the visualization to compare all three methods.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>Numerical Integration Lab</span>
+      <span>Frontend-only academic visualization project</span>
+    </footer>
+  </div>
+
+  <!-- JavaScript files are loaded in dependency order. -->
+  <script src="js/expression-parser.js"></script>
+  <script src="js/numerical-methods.js"></script>
+  <script src="js/visualization.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
